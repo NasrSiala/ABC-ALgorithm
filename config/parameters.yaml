@@ -1,0 +1,61 @@
+# ABC Algorithm Parameters Configuration
+
+default:
+  colony_size: 50
+  max_iterations: 1000
+  trial_limit: 100
+  dimension: 10
+
+function_presets:
+  rastrigin:
+    bounds: [-5.12, 5.12]
+    colony_size: 50
+    trial_limit: 100
+  
+  ackley:
+    bounds: [-32.768, 32.768]
+    colony_size: 60
+    trial_limit: 120
+  
+  schwefel:
+    bounds: [-500, 500]
+    colony_size: 80
+    trial_limit: 150
+  
+  rosenbrock:
+    bounds: [-5, 10]
+    colony_size: 50
+    trial_limit: 100
+  
+  sphere:
+    bounds: [-5.12, 5.12]
+    colony_size: 30
+    trial_limit: 50
+  
+  griewank:
+    bounds: [-600, 600]
+    colony_size: 60
+    trial_limit: 120
+
+dimension_scaling:
+  formula: "colony_size = max(20, 2 * sqrt(dimension) * 10)"
+  trial_limit_factor: 2.0
+
+experiment_matrix:
+  functions:
+    - rastrigin
+    - ackley
+    - schwefel
+    - rosenbrock
+  dimensions:
+    - 10
+    - 30
+    - 50
+  runs_per_config: 30
+
+adaptive:
+  enabled: true
+  stagnation_threshold: 1e-10
+  adjustment_rate: 0.1
+  min_trial_limit: 10
+  max_trial_limit_multiplier: 2

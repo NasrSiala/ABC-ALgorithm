@@ -1,0 +1,52 @@
+# Experiment Configuration
+
+experiment:
+  name: "ABC Algorithm Benchmark Study"
+  description: "Comprehensive comparison of Python and C++ ABC implementations"
+  
+variants:
+  standard:
+    adaptive_trial_limit: false
+    description: "Standard ABC with fixed trial limit"
+  
+  adaptive:
+    adaptive_trial_limit: true
+    adaptive_adjustment: 0.1
+    stagnation_threshold: 1e-10
+    description: "ABC with dynamic trial limit adjustment"
+
+languages:
+  - python
+  - cpp
+
+benchmark_suite:
+  quick:
+    functions: [sphere]
+    dimensions: [10]
+    runs: 5
+    iterations: 100
+  
+  standard:
+    functions: [rastrigin, ackley, rosenbrock]
+    dimensions: [10, 30]
+    runs: 30
+    iterations: 1000
+  
+  comprehensive:
+    functions: [rastrigin, ackley, schwefel, rosenbrock, sphere, griewank]
+    dimensions: [10, 30, 50]
+    runs: 30
+    iterations: 1000
+
+reproducibility:
+  base_seed: 42
+  seed_increment: 1
+  checkpointing:
+    enabled: true
+    interval: 50
+
+output:
+  save_convergence: true
+  save_population: false
+  export_formats: [json, csv]
+  plot_formats: [png, pdf]

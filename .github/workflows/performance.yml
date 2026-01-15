@@ -1,0 +1,62 @@
+name: Performance
+
+on:
+  schedule:
+    - cron: '0 2 * * 0'  # Weekly on Sunday at 2 AM
+  workflow_dispatch:
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r python/requirements.txt
+
+      - name: Install C++ dependencies
+        run: sudo apt-get install -y cmake g++ libomp-dev
+
+      - name: Build C++
+        run: |
+          cd cpp
+          mkdir -p build && cd build
+          cmake .. -DCMAKE_BUILD_TYPE=Release
+          make -j$(nproc)
+
+      - name: Run Python benchmark
+        run: |
+          cd python
+          python -c "
+          from src.runner import ExperimentRunner, ExperimentConfig
+          config = ExperimentConfig(
+              functions=['rastrigin', 'ackley'],
+              dimensions=[10],
+              runs_per_config=10,
+              max_iterations=500,
+              output_dir='./benchmark_results'
+          )
+          runner = ExperimentRunner(config)
+          runner.run()
+          runner.aggregate_results()
+          runner.save_results()
+          "
+
+      - name: Run C++ benchmark
+        run: |
+          for func in rastrigin ackley; do
+            ./cpp/build/abc_cli --function $func --dimension 10 --iterations 500 --json > cpp_${func}_result.json
+          done
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: |
+            python/benchmark_results/
+            cpp_*_result.json

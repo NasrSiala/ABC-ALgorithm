@@ -1,0 +1,28 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    curl \
+    cmake \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY backend/requirements.txt ./backend/
+RUN pip install --no-cache-dir -r backend/requirements.txt
+
+COPY python/requirements.txt ./python/
+RUN pip install --no-cache-dir -r python/requirements.txt
+
+COPY cpp/ ./cpp/
+RUN cd cpp && mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Release && cmake --build .
+
+COPY backend/ ./backend/
+COPY python/ ./python/
+COPY config/ ./config/
+
+ENV PYTHONPATH=/app
+
+EXPOSE 8000
+
+CMD ["uvicorn", "backend.app:app", "--host", "0.0.0.0", "--port", "8000"]
